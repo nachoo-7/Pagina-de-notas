@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Libreta de Calificaciones</title>
+    <style>
+        :root {
+            --primary-color: #2980b9;
+            --danger-color: #c0392b;
+            --bg-color: #ecf0f1;
+            --libreta-bg: #fffdf2;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: #0075f3;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 750px;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+        label {
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9em;
+            color: #2c3e50;
+        }
+        input {
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 5px;
+            font-size: 1em;
+            outline: none;
+        }
+        input:focus {
+            border-color: var(--primary-color);
+        }
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .btn-add {
+            background-color: var(--primary-color);
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+        }
+        .btn-add:hover { background-color: #2471a3; }
+        .btn-clear {
+            background-color: var(--danger-color);
+            color: white;
+            margin-top: 20px;
+        }
+        .btn-clear:hover { background-color: #a93226; }
+        
+        /* Estilos de la Libreta */
+        .libreta {
+            background-color: var(--libreta-bg);
+            border: 2px solid #2c3e50;
+            padding: 30px;
+            border-radius: 5px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+        .libreta h2 {
+            text-align: center;
+            text-transform: uppercase;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        .alumno-info {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            border: 1px solid #2c3e50;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background-color: #2c3e50;
+            color: white;
+        }
+        .text-left { text-align: left; }
+        .aprobado { color: #27ae60; font-weight: bold; }
+        .reprobado { color: #c0392b; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Formulario de Ingreso -->
+        <div class="card">
+            <h2 style="margin-top: 0; color: #2c3e50;">Cargar Calificaciones</h2>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="alumno">Nombre del Alumno</label>
+                    <input type="text" id="alumno" placeholder="Ej. Juan Pérez">
+                </div>
+                <div class="form-group full-width">
+                    <label for="materia">Materia</label>
+                    <input type="text" id="materia" placeholder="Ej. Matemáticas">
+                </div>
+                <div class="form-group">
+                    <label for="nota1">Nota 1</label>
+                    <input type="number" id="nota1" min="1" max="10" step="0.1" placeholder="0 - 10">
+                </div>
+                <div class="form-group">
+                    <label for="nota2">Nota 2</label>
+                    <input type="number" id="nota2" min="1" max="10" step="0.1" placeholder="0 - 10">
+                </div>
+            </div>
+            <button class="btn-add" onclick="agregarNota()">Agregar a la Libreta</button>
+        </div>
+
+        <!-- Libreta del Alumno -->
+        <div class="libreta">
+            <h2>Libreta de Calificaciones</h2>
+            <div class="alumno-info">
+                <strong>Alumno: </strong> <span id="nombre-libreta">---</span>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th class="text-left">Materia</th>
+                        <th>Nota 1</th>
+                        <th>Nota 2</th>
+                        <th>Promedio</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-notas">
+                    <!-- Las filas se insertarán aquí mediante JavaScript -->
+                </tbody>
+            </table>
+
+            <button class="btn-clear" onclick="limpiarLibreta()">Limpiar Libreta del Alumno</button>
+        </div>
+    </div>
+
+    <script>
+        function agregarNota() {
+            const alumnoInput = document.getElementById('alumno').value.trim();
+            const materiaInput = document.getElementById('materia').value.trim();
+            const nota1Input = parseFloat(document.getElementById('nota1').value);
+            const nota2Input = parseFloat(document.getElementById('nota2').value);
+
+            // Validamos que los campos no estén vacíos y sean números válidos
+            if (!alumnoInput || !materiaInput || isNaN(nota1Input) || isNaN(nota2Input)) {
+                alert('Por favor, completa todos los campos correctamente.');
+                return;
+            }
+
+            // Actualizamos el nombre en la cabecera de la libreta
+            document.getElementById('nombre-libreta').textContent = alumnoInput;
+
+            // Calculamos el promedio
+            const promedio = ((nota1Input + nota2Input) / 2).toFixed(2);
+            
+            // Determinamos el estado (asumiendo que se aprueba con nota 6 o mayor)
+            const estado = promedio >= 6 ? 'Aprobado' : 'Reprobado';
+            const claseEstado = promedio >= 6 ? 'aprobado' : 'reprobado';
+
+            // Creamos una nueva fila para la tabla
+            const tbody = document.getElementById('tabla-notas');
+            const fila = document.createElement('tr');
+            
+            fila.innerHTML = `
+                <td class="text-left">${materiaInput}</td>
+                <td>${nota1Input}</td>
+                <td>${nota2Input}</td>
+                <td><strong>${promedio}</strong></td>
+                <td class="${claseEstado}">${estado}</td>
+            `;
+
+            tbody.appendChild(fila);
+
+            // Limpiamos materia y notas para facilitar la carga de otra materia al mismo alumno
+            document.getElementById('materia').value = '';
+            document.getElementById('nota1').value = '';
+            document.getElementById('nota2').value = '';
+            document.getElementById('materia').focus();
+        }
+
+        function limpiarLibreta() {
+            if(confirm('¿Estás seguro de que deseas limpiar la libreta? Se borrarán todas las notas.')) {
+                document.getElementById('nombre-libreta').textContent = '---';
+                document.getElementById('tabla-notas').innerHTML = '';
+                
+                // Vaciamos el formulario de carga
+                document.getElementById('alumno').value = '';
+                document.getElementById('materia').value = '';
+                document.getElementById('nota1').value = '';
+                document.getElementById('nota2').value = '';
+            }
+        }
+    </script>
+</body>
+</html>
